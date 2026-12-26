@@ -43,3 +43,11 @@ node C:\projects\webApp\webapp-kit\tools\stability-smoke.mjs es-itp-buy
 ## 已知限制與下一步
 - 自治區減免稅率（Tipo reducido）各省設有不同年齡、所得、VPO 或房價上限，本版採代表性減免率示範。
 - 下一步：由「GH 發布員」單線執行建倉、推送、啟用 Pages、線上煙霧驗收與投遞 `directory-queue`。
+
+## GitHub 發布紀錄（GH 發布員）
+- **發布時間**：2026-12-26T23:10:28.777Z
+- **GitHub 儲存庫**：https://github.com/peterkuo/es-itp-buy（Public，分支 `main`）
+- **Pages 來源**：`main` 根目錄（`/`）
+- **正式網址**：https://peterkuo.github.io/es-itp-buy/
+- **發布版號**：v001
+- **公關佇列**：已透過 `publish-app.mjs es-itp-buy --sync --queue` 投遞至 `webApps` 待合批收錄。
