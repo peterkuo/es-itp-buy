@@ -18,6 +18,7 @@
 
 * { box-sizing: border-box }
 
+[hidden] { display: none !important; }
 /* Keep the backdrop full-bleed and the header below the upper blur. */
 :root { --top-gap: 40px }
 @supports (height: 1svh) {
@@ -482,6 +483,7 @@ dialog footer a { color: var(--accent); font-size: 0.9rem }
   transition: opacity 0.18s ease, transform 0.18s ease;
   max-width: min(92vw, 28rem);
 }
+#toast:not(:popover-open):not(.show) { display: none; }
 #toast.show { opacity: 1; transform: translateX(-50%) translateY(0) }
 #toast.has-action { pointer-events: auto }
 #toast button {
