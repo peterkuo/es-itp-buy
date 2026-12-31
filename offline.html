@@ -654,6 +654,7 @@ dialog footer a { color: var(--accent); font-size: 0.9rem }
     <p data-text="fixedVersion"></p>
 
     <footer>
+      <p class="help-share-row"><button type="button" id="helpShareApp" class="help-share-app" data-text="shareApp">Share this app</button></p>
       <p data-text="author"></p>
       <div class="footer-links">
         <a id="moreApps" href="https://peterkuo.github.io/webApps/" target="_blank" rel="noopener noreferrer" data-text="moreApps">More apps by TaiOne ↗</a>
@@ -688,7 +689,7 @@ SOFTWARE.</pre></details>
     <button id="undoBtn" type="button" hidden data-text="undo">Undo</button>
   </div>
 <script>
-const RELEASE = 'v002';
+const RELEASE = 'v003';
 </script>
 <script>
 'use strict';
@@ -766,7 +767,8 @@ const messages = {
     "latest": "Already up to date.",
     "updated": "Update saved. It will apply next time you open the app.",
     "updateFailed": "Update failed. Try again when online.",
-    "summaryTemplate": "ES Property Tax ITP/AJD ({region}, {profile})\nPrice: €{price} · Active: {mode}\nEst. closing costs: €{closing} ({pct}%)\nTotal with property: €{total}\nResale (ITP): €{resale} vs New-build (IVA/AJD): €{newBuild}"
+    "summaryTemplate": "ES Property Tax ITP/AJD ({region}, {profile})\nPrice: €{price} · Active: {mode}\nEst. closing costs: €{closing} ({pct}%)\nTotal with property: €{total}\nResale (ITP): €{resale} vs New-build (IVA/AJD): €{newBuild}",
+    "shareApp": "Share this app"
   },
   "es": {
     "name": "Español",
@@ -838,7 +840,8 @@ const messages = {
     "latest": "Ya tienes la última versión.",
     "updated": "Actualización guardada. Se aplicará al reiniciar la app.",
     "updateFailed": "Error al actualizar. Inténtalo de nuevo con conexión.",
-    "summaryTemplate": "Impuesto Compra Vivienda España ({region}, {profile})\nPrecio: {price} € · Modo activo: {mode}\nGastos estimados: {closing} € ({pct} %)\nTotal con vivienda: {total} €\n2.ª mano (ITP): {resale} € vs Obra nueva (IVA/AJD): {newBuild} €"
+    "summaryTemplate": "Impuesto Compra Vivienda España ({region}, {profile})\nPrecio: {price} € · Modo activo: {mode}\nGastos estimados: {closing} € ({pct} %)\nTotal con vivienda: {total} €\n2.ª mano (ITP): {resale} € vs Obra nueva (IVA/AJD): {newBuild} €",
+    "shareApp": "Compartir esta app"
   }
 };
 
@@ -1689,6 +1692,20 @@ if (undoBtn) {
 }
 
 translate();
+
+;(() => {
+  const b = typeof document !== 'undefined' && document.getElementById('helpShareApp');
+  if (!b || b.dataset.boundShareApp) return;
+  b.dataset.boundShareApp = '1';
+  b.addEventListener('click', async () => {
+    const u = (location.protocol === 'http:' || location.protocol === 'https:') ? (location.origin + location.pathname) : location.href;
+    const title = document.title || '';
+    try {
+      if (navigator.share) { await navigator.share({ title, url: u }); return; }
+    } catch (e) { if (e && e.name === 'AbortError') return; }
+    try { await navigator.clipboard.writeText(u); } catch { window.prompt('URL', u); }
+  });
+})();
 </script>
 </body>
 </html>

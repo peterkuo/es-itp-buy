@@ -73,7 +73,8 @@ const messages = {
     "latest": "Already up to date.",
     "updated": "Update saved. It will apply next time you open the app.",
     "updateFailed": "Update failed. Try again when online.",
-    "summaryTemplate": "ES Property Tax ITP/AJD ({region}, {profile})\nPrice: €{price} · Active: {mode}\nEst. closing costs: €{closing} ({pct}%)\nTotal with property: €{total}\nResale (ITP): €{resale} vs New-build (IVA/AJD): €{newBuild}"
+    "summaryTemplate": "ES Property Tax ITP/AJD ({region}, {profile})\nPrice: €{price} · Active: {mode}\nEst. closing costs: €{closing} ({pct}%)\nTotal with property: €{total}\nResale (ITP): €{resale} vs New-build (IVA/AJD): €{newBuild}",
+    "shareApp": "Share this app"
   },
   "es": {
     "name": "Español",
@@ -145,7 +146,8 @@ const messages = {
     "latest": "Ya tienes la última versión.",
     "updated": "Actualización guardada. Se aplicará al reiniciar la app.",
     "updateFailed": "Error al actualizar. Inténtalo de nuevo con conexión.",
-    "summaryTemplate": "Impuesto Compra Vivienda España ({region}, {profile})\nPrecio: {price} € · Modo activo: {mode}\nGastos estimados: {closing} € ({pct} %)\nTotal con vivienda: {total} €\n2.ª mano (ITP): {resale} € vs Obra nueva (IVA/AJD): {newBuild} €"
+    "summaryTemplate": "Impuesto Compra Vivienda España ({region}, {profile})\nPrecio: {price} € · Modo activo: {mode}\nGastos estimados: {closing} € ({pct} %)\nTotal con vivienda: {total} €\n2.ª mano (ITP): {resale} € vs Obra nueva (IVA/AJD): {newBuild} €",
+    "shareApp": "Compartir esta app"
   }
 };
 
