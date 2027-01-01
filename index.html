@@ -1,22 +1,26 @@
 <!doctype html>
-<html lang="en">
+<html lang="es" data-region="ES">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <meta name="author" content="TaiOne">
-  <meta name="theme-color" content="#f5f3ec">
-  <meta name="description" content="ES Property Tax ITP/AJD — compare Spain's autonomous community resale ITP (4%–13%) vs new-build IVA/IGIC + AJD, notary and registry closing costs offline.">
+  <meta name="theme-color" content="#b91c1c">
+  <meta name="description" content="Calcula offline los impuestos de compra de vivienda en España 2026: ITP autonómico (Madrid 6%, Andalucía 7%, C. Valenciana 9%/11%, Cataluña 10%–13%), valor de referencia catastral (Ley 11/2021) y obra nueva (IVA/IGIC + AJD).">
   <meta property="og:type" content="website">
-  <meta property="og:title" content="ES Property Tax ITP/AJD">
-  <meta property="og:description" content="Compare Spanish autonomous community resale ITP vs new-build IVA + AJD, notary and registry closing costs offline.">
-  <title>ES Property Tax ITP/AJD</title>
+  <meta property="og:title" content="Impuesto Compra Vivienda ITP·AJD (España 2026)">
+  <meta property="og:description" content="Calculadora offline 2026 de ITP autonómico, valor de referencia catastral, IVA/IGIC y AJD para compra de vivienda en España.">
+  <title>Impuesto Compra Vivienda ITP·AJD (2026)</title>
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self' data: https://taione.goatcounter.com; font-src 'self'; connect-src 'self'; manifest-src 'self'; base-uri 'none'; form-action 'none'">
   <!-- web:head -->
   <link rel="manifest" href="./manifest.webmanifest">
-  <link rel="icon" href="./icons/app-192.png">
+  <link rel="icon" href="./icons/app-192.png" sizes="192x192" type="image/png">
   <link rel="apple-touch-icon" href="./icons/app-180.png">
   <link rel="stylesheet" href="./style.css">
   <script defer src="./version.js"></script>
   <script defer src="./locales.js"></script>
+  <script defer src="./calc-kit.js"></script>
+  <script defer src="./calc-shell.js"></script>
+  <script defer src="./calc-descriptor.js"></script>
   <script defer src="./calc.js"></script>
   <script defer src="./app.js"></script>
   <script defer src="./site.js"></script>
@@ -25,175 +29,205 @@
   <!-- /web:head -->
 </head>
 <body>
-  <main>
+  <a class="skip-link" href="#main" data-text="skipToMain">Ir a la calculadora</a>
+  <main id="main">
     <header class="topbar">
       <div class="brand">
         <div class="title-row">
-          <strong id="appTitle">ES Property Tax ITP/AJD</strong>
-          <span class="region-badge" data-text="regionBadge">ES Only</span>
+          <svg class="brand-ico" viewBox="0 0 24 24" aria-hidden="true">
+            <rect x="2" y="2" width="20" height="20" rx="5"></rect>
+            <path d="M6 18V9.5L12 5l6 4.5V18M9.5 18v-5h5v5" fill="none"></path>
+          </svg>
+          <strong data-text="appName">Impuesto Vivienda ITP·AJD 2026</strong>
         </div>
-        <span class="ver-wrap" dir="ltr">
-          <small id="version"></small>
-          <small class="beta-tag">· Beta</small>
-          <small class="byline">by TaiOne</small>
-        </span>
+        <span class="sub" data-text="appSub">ITP Autonómico · Valor de Referencia Catastral · Obra Nueva IVA/IGIC + AJD</span>
       </div>
       <div class="top-actions">
-        <select id="language" aria-label="Language"></select>
-        <button id="help" type="button" aria-label="Help" aria-haspopup="dialog">?</button>
+        <label class="sr-only" for="langSelect" data-text="langLabel">Idioma</label>
+        <select id="langSelect" class="lang-select" aria-label="Idioma">
+          <option value="es" selected>ES</option>
+          <option value="en">EN</option>
+          <option value="zh-TW">繁體中文</option>
+        </select>
+        <a id="offline" class="btn-ghost" href="./offline.html" download="es-itp-buy-offline.html" data-text="offlineSave" data-title="offlineTitle">Versión offline</a>
+        <button id="aboutBtn" type="button" class="btn-ghost" data-text="about">Acerca de</button>
       </div>
     </header>
 
-    <section class="card hero-card" aria-live="polite">
-      <div class="hero-head">
-        <span id="heroLabel" class="label" data-text="heroLabelResale">Est. closing costs (Resale · ITP)</span>
-        <span id="deltaPill" class="status-pill" data-status="resale">Resale saves €0</span>
-      </div>
-      <div class="hero-metric">
-        <output id="totalClosingValue" dir="ltr">€0</output>
-        <span id="effectivePct" class="sub-metric" dir="ltr">0.00%</span>
-      </div>
-      <div class="hero-foot">
-        <span class="muted" data-text="totalAllInLabel">Total price + closing costs</span>
-        <strong id="totalAllInValue" class="num" dir="ltr">€0</strong>
-      </div>
+    <div class="law-banner" role="note">
+      <span class="law-pill" data-text="lawBadge">España 2026 · ITP (Madrid 6% · Andalucía 7% · Valencia 9%/11% · Cataluña 10%–13%) · Base mínima Catastro (Ley 11/2021)</span>
+    </div>
+
+    <div id="alertHost" class="alert-host" aria-live="polite"></div>
+
+    <section class="mobile-summary-strip" aria-label="Resumen de gastos de compra">
+      <div class="ms-item"><span data-text="msClosing">Gastos</span><strong id="msClosingVal">€19,675.00</strong></div>
+      <div class="ms-item"><span data-text="msTax">Impuestos</span><strong id="msTaxVal">€18,000.00</strong></div>
+      <div class="ms-item"><span data-text="msAllIn">Total</span><strong id="msAllInVal">€319,675.00</strong></div>
     </section>
 
-    <section class="card controls-card">
-      <div class="field">
-        <span class="label" data-text="purchaseTypeLabel">Property type</span>
-        <div class="mode-row" role="group">
-          <button id="modeResale" type="button" class="mode-btn" data-type="resale" data-text="modeResale">Second-hand (ITP)</button>
-          <button id="modeNew" type="button" class="mode-btn" data-type="new" data-text="modeNew">New-build (IVA + AJD)</button>
-        </div>
-      </div>
-
-      <div class="two-col">
-        <div class="field">
-          <label for="region" class="label" data-text="regionLabel">Autonomous Community</label>
-          <select id="region"></select>
+    <div class="calc-grid">
+      <section class="panel inputs-panel" aria-labelledby="inputsHeading">
+        <div class="section-head">
+          <h1 id="inputsHeading" data-text="inputsHeading">Datos de compra y Comunidad (2026)</h1>
+          <button id="resetBtn" type="button" class="btn-sm" data-text="resetBtn">Restablecer</button>
         </div>
 
-        <div class="field">
-          <span class="label" data-text="profileLabel">Buyer rate profile</span>
-          <div class="mode-row" role="group">
-            <button id="profileGeneral" type="button" class="mode-btn" data-profile="general" data-text="profileGeneral">General rate</button>
-            <button id="profileReduced" type="button" class="mode-btn" data-profile="reduced" data-text="profileReduced">Reduced (Primary / Youth)</button>
+        <div class="preset-row" role="group" aria-label="Escenarios rápidos">
+          <button type="button" class="chip" data-preset="madrid300k" data-text="presetMadrid">Madrid €300k</button>
+          <button type="button" class="chip" data-preset="catastro350k" data-text="presetCatastro">Catastro €350k</button>
+          <button type="button" class="chip" data-preset="cataluna1m" data-text="presetCataluna">Cataluña €1M</button>
+          <button type="button" class="chip" data-preset="newMadrid300k" data-text="presetNewBuild">Obra nueva</button>
+        </div>
+
+        <div class="fields-grid">
+          <div class="field field-wide">
+            <label for="region" data-text="lblRegion">Comunidad Autónoma</label>
+            <select id="region" name="region">
+              <option value="madrid" data-text="regMadrid" selected>Madrid (6%)</option>
+              <option value="andalucia" data-text="regAndalucia">Andalucía (7%)</option>
+              <option value="valencia" data-text="regValencia">C. Valenciana (9%/11%)</option>
+              <option value="cataluna" data-text="regCataluna">Cataluña (10%–13%)</option>
+              <option value="baleares" data-text="regBaleares">Illes Balears (8%–13%)</option>
+              <option value="canarias" data-text="regCanarias">Canarias (6.5% / IGIC 7%)</option>
+              <option value="pais_vasco" data-text="regPaisVasco">País Vasco (7%)</option>
+              <option value="galicia" data-text="regGalicia">Galicia (8%)</option>
+            </select>
+            <small class="hint" data-text="hintRegion">Tipos vigentes 2026: Valencia reduce al 9% ≤€1M desde el 1 jun 2026; Cataluña y Balears aplican tarifa progresiva.</small>
           </div>
-          <small id="rateNote" class="muted"></small>
+          <div class="field field-wide">
+            <label for="purchaseType" data-text="lblPurchaseType">Tipo de vivienda</label>
+            <select id="purchaseType" name="purchaseType">
+              <option value="resale" data-text="typeResale" selected>Segunda mano (ITP)</option>
+              <option value="new_build" data-text="typeNewBuild">Obra nueva (IVA+AJD)</option>
+            </select>
+            <small class="hint" data-text="hintPurchaseType">Segunda mano tributa por ITP; obra nueva tributa por 10% IVA (7% IGIC en Canarias) + AJD autonómico.</small>
+          </div>
+          <div class="field field-wide">
+            <label for="buyerProfile" data-text="lblBuyerProfile">Perfil fiscal del comprador</label>
+            <select id="buyerProfile" name="buyerProfile">
+              <option value="general" data-text="profGeneral" selected>Tipo general</option>
+              <option value="reduced" data-text="profReduced">Reducido (Joven/Hab.)</option>
+            </select>
+            <small class="hint" data-text="hintBuyerProfile">Los tipos reducidos requieren requisitos autonómicos de edad, renta, vivienda habitual o familia numerosa.</small>
+          </div>
+          <div class="field">
+            <label for="purchasePriceEur" data-text="lblPrice">Precio de escritura (EUR)</label>
+            <input id="purchasePriceEur" name="purchasePriceEur" type="text" inputmode="decimal" autocomplete="off" value="300000.00">
+            <small class="hint" data-text="hintPrice">Precio escriturado (1.00–50000000.00 EUR, sin separadores de miles).</small>
+          </div>
+          <div class="field">
+            <label for="catastroReferenceValueEur" data-text="lblCatastro">Valor de referencia catastral (EUR)</label>
+            <input id="catastroReferenceValueEur" name="catastroReferenceValueEur" type="text" inputmode="decimal" autocomplete="off" value="0.00">
+            <small class="hint" data-text="hintCatastro">Ley 11/2021: si supera al precio escriturado, Hacienda liquida ITP y AJD sobre este valor (0.00 si no aplica).</small>
+          </div>
         </div>
-      </div>
 
-      <div class="field">
-        <label for="price" class="label" data-text="priceLabel">Property price (EUR)</label>
-        <div class="stepper">
-          <button id="priceDown" type="button" aria-label="-10000">−10k</button>
-          <input id="price" type="number" inputmode="numeric" min="30000" max="2500000" step="1000" value="300000">
-          <button id="priceUp" type="button" aria-label="+10000">+10k</button>
+        <div class="storage-bar">
+          <label class="toggle-label">
+            <input id="saveToggle" type="checkbox">
+            <span data-text="saveToggle">Guardar en este navegador</span>
+          </label>
+          <div class="clear-controls">
+            <button id="clearSavedBtn" type="button" class="btn-sm" hidden data-text="clearSaved">Borrar datos guardados</button>
+            <button id="confirmClearBtn" type="button" class="btn-sm btn-danger" hidden data-text="confirmClear">¿Confirmar borrado?</button>
+            <button id="cancelClearBtn" type="button" class="btn-sm" hidden data-text="cancelBtn">Cancelar</button>
+          </div>
         </div>
-        <input id="priceRange" type="range" min="50000" max="1500000" step="5000" value="300000" aria-label="Property price slider">
-      </div>
-    </section>
+      </section>
 
-    <section class="card chart-card">
-      <div class="chart-head">
-        <h2 class="chart-title" data-text="chartTitle">Resale (ITP) vs New-build (IVA/AJD) Comparison</h2>
-        <div class="legend" dir="ltr">
-          <span class="leg-item"><i class="swatch swatch-tax"></i><span data-text="chartLegendTax">Regional taxes</span></span>
-          <span class="leg-item"><i class="swatch swatch-fees"></i><span data-text="chartLegendFees">Notary, Registry &amp; Admin</span></span>
+      <section class="panel results-panel" aria-labelledby="resultsHeading">
+        <div class="section-head">
+          <h2 id="resultsHeading" data-text="resultsHeading">Impuestos y gastos de compraventa (2026)</h2>
+          <div class="action-row">
+            <button id="copyBtn" type="button" class="btn-sm" data-text="copyBtn">Copiar</button>
+            <button id="csvBtn" type="button" class="btn-sm" data-text="csvBtn">Exportar CSV</button>
+            <button id="shareBtn" type="button" class="btn-sm" data-text="shareBtn">Compartir</button>
+            <button id="printBtn" type="button" class="btn-sm" data-text="printBtn">Imprimir A4</button>
+          </div>
         </div>
-      </div>
 
-      <div class="svg-wrap">
-        <svg id="compareSvg" viewBox="0 0 600 132" role="img" aria-label="Closing costs comparison chart"></svg>
-      </div>
+        <div id="statusBanner" class="status-banner" role="status" aria-live="polite"></div>
 
-      <div class="breakdown-grid">
-        <div class="bd-cell">
-          <span id="bdTransferLabel" data-text="bdTransferTaxResale">Transfer tax (ITP)</span>
-          <strong id="bdTransferTax" class="num" dir="ltr">€0</strong>
+        <div class="kpi-grid">
+          <div class="kpi kpi-primary">
+            <span class="kpi-label" data-text="kpiClosing">Gastos totales de compra</span>
+            <strong id="kpiClosingVal" class="kpi-value">€19,675.00</strong>
+          </div>
+          <div class="kpi">
+            <span class="kpi-label" data-text="kpiTaxes">Total impuestos</span>
+            <strong id="kpiTaxesVal" class="kpi-value">€18,000.00</strong>
+          </div>
+          <div class="kpi">
+            <span class="kpi-label" data-text="kpiAllIn">Presupuesto total (vivienda + gastos)</span>
+            <strong id="kpiAllInVal" class="kpi-value">€319,675.00</strong>
+          </div>
+          <div class="kpi">
+            <span class="kpi-label" data-text="kpiTaxBase">Base imponible ITP / AJD</span>
+            <strong id="kpiTaxBaseVal" class="kpi-value">€300,000.00</strong>
+          </div>
         </div>
-        <div class="bd-cell">
-          <span data-text="bdAjd">Stamp duty (AJD)</span>
-          <strong id="bdAjd" class="num" dir="ltr">€0</strong>
-        </div>
-        <div class="bd-cell">
-          <span data-text="bdFees">Notary + Registry + Admin</span>
-          <strong id="bdFees" class="num" dir="ltr">€0</strong>
-        </div>
-        <div class="bd-cell">
-          <span data-text="bdDelta">Resale vs New delta</span>
-          <strong id="bdDelta" class="num accent-text" dir="ltr">€0</strong>
-        </div>
-      </div>
 
-      <div class="action-row">
-        <button id="shareBtn" type="button" class="btn-primary">
-          <svg class="btn-ico" viewBox="0 0 24 24" aria-hidden="true"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="M8.6 13.5l6.8 4M15.4 6.5l-6.8 4"/></svg>
-          <span data-text="shareBtn">Share result</span>
-        </button>
-        <button id="copySummary" type="button" class="btn-secondary">
-          <svg class="btn-ico" viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
-          <span data-text="copySummary">Copy summary</span>
-        </button>
-        <button id="resetBtn" type="button" class="btn-ghost" data-text="reset">Reset</button>
-      </div>
-      <p id="disclaimerShort" class="disclaimer" data-text="disclaimerShort"></p>
+        <div class="breakdown-block">
+          <h3 data-text="breakdownHeading">Desglose 2026 (Impuestos y aranceles)</h3>
+          <dl class="kv-list">
+            <div><dt data-text="rowTaxBase">Base imponible (máx. escritura / Catastro)</dt><dd id="rowTaxBaseVal">—</dd></div>
+            <div><dt data-text="rowItp">ITP (Segunda mano)</dt><dd id="rowItpVal">—</dd></div>
+            <div><dt data-text="rowVat">IVA / IGIC (Obra nueva)</dt><dd id="rowVatVal">—</dd></div>
+            <div><dt data-text="rowAjd">AJD (Actos Jurídicos Documentados)</dt><dd id="rowAjdVal">—</dd></div>
+            <div><dt data-text="rowTotalTaxes">Subtotal impuestos</dt><dd id="rowTotalTaxesVal">—</dd></div>
+            <div><dt data-text="rowNotary">Notaría estimada (arancel)</dt><dd id="rowNotaryVal">—</dd></div>
+            <div><dt data-text="rowRegistry">Registro de la Propiedad estimado</dt><dd id="rowRegistryVal">—</dd></div>
+            <div><dt data-text="rowGestoria">Gestoría estimada</dt><dd id="rowGestoriaVal">—</dd></div>
+            <div><dt data-text="rowTotalClosing">Total gastos de cierre</dt><dd id="rowTotalClosingVal">—</dd></div>
+            <div><dt data-text="rowTotalAllIn">Total operación (precio + gastos)</dt><dd id="rowTotalAllInVal">—</dd></div>
+            <div><dt data-text="rowCompare">Comparativa 2.ª mano vs Obra nueva</dt><dd id="rowCompareVal">—</dd></div>
+            <div><dt data-text="rowClosingPct">Gastos sobre precio de escritura</dt><dd id="rowClosingPctVal">—</dd></div>
+          </dl>
+        </div>
+
+        <p id="toastStatus" class="toast-status" role="status" aria-live="polite"></p>
+        <div id="manualCopyBox" class="manual-copy-box" hidden>
+          <div class="section-head">
+            <label for="manualCopyArea" data-text="manualCopyLabel">Portapapeles bloqueado — selecciona y copia el texto:</label>
+            <button id="closeManualCopyBtn" type="button" class="btn-sm" data-text="close">Cerrar</button>
+          </div>
+          <textarea id="manualCopyArea" readonly rows="4"></textarea>
+        </div>
+      </section>
+    </div>
+
+    <section class="panel sources-panel" aria-labelledby="sourcesHeading">
+      <h2 id="sourcesHeading" data-text="sourcesHeading">Base legal (2026) y límites de alcance</h2>
+      <p class="caveat" data-text="caveatText"></p>
+      <ul class="source-list">
+        <li><a href="https://www.comunidad.madrid/servicios/atencion-contribuyente/transmisiones-patrimoniales-onerosas" target="_blank" rel="noopener noreferrer">Comunidad de Madrid — Impuesto sobre Transmisiones Patrimoniales (ITP 6% / AJD 0,75%)</a></li>
+        <li><a href="https://www.sedecatastro.gob.es/" target="_blank" rel="noopener noreferrer">Dirección General del Catastro — Valor de Referencia Catastral (Ley 11/2021)</a></li>
+        <li><a href="https://atc.gencat.cat/es/tributs/itpajd/tpo/tarifes-i-tipus/" target="_blank" rel="noopener noreferrer">Agència Tributària de Catalunya — Tarifes i tipus ITP (10%–13% progressiu)</a></li>
+        <li><a href="https://sede.agenciatributaria.gob.es/" target="_blank" rel="noopener noreferrer">Agencia Tributaria (AEAT) — IVA vivienda nueva 10% y Ley 5/2019 (AJD hipoteca a cargo del banco)</a></li>
+      </ul>
     </section>
   </main>
 
-  <dialog aria-labelledby="guide">
-    <form method="dialog">
-      <h2 id="guide" data-text="help">Help &amp; Rules</h2>
-      <button id="close" aria-label="Close">×</button>
-    </form>
-
-    <section class="help-section">
-      <h3 data-text="rulesHeading">How Spanish Property Closing Taxes Work</h3>
-      <p data-text="rulesBody"></p>
-    </section>
-
-    <section class="help-section">
-      <h3 data-text="regionHeading">Applicable Region &amp; Disclaimer</h3>
-      <p data-text="regionNotice"></p>
-    </section>
-
+  <dialog id="aboutDialog" aria-labelledby="aboutTitle">
+    <div class="dialog-head">
+      <h2 id="aboutTitle" data-text="about">Acerca de</h2>
+      <button id="closeAboutBtn" type="button" class="btn-sm" data-text="close">Cerrar</button>
+    </div>
+    <p data-text="aboutBody"></p>
+    <p class="meta-line">Rule Set: <code>es-itp-buy-2026</code> · <span id="activeVersion">v004</span> · <a href="./LICENSE" dir="ltr">MIT License</a> · <a id="moreApps" href="https://peterkuo.github.io/webApps/" target="_blank" rel="noopener noreferrer">webApps</a></p>
     <!-- web:install -->
-    <button id="update" type="button" data-text="checkUpdate" hidden>Check for updates and install</button>
-    <p data-text="browserUpdates"></p>
-    <span id="updateStatus" role="status"></span>
-    <a id="offline" href="./offline.html" download="es-itp-buy.html">
-      <span data-text="download">Download offline HTML</span> <small dir="ltr">Ctrl+S · ⌘S</small>
-    </a>
-    <p data-text="downloadHelp"></p>
-    <details id="versions">
-      <summary data-text="pastTitle">Version history</summary>
-      <div class="current-version"><span data-text="pastCurrent">Current version</span> <bdi id="activeVersion" dir="ltr"></bdi></div>
-      <p data-text="pastHint"></p>
-      <p id="versionNotice" role="status" hidden></p>
-      <ul id="pastVersions"></ul>
-      <button id="allVersions" type="button" data-text="pastAll" hidden>Show all versions</button>
-    </details>
-    <h3>iPhone / iPad</h3>
-    <p data-text="installApple"></p>
-    <h3>Android</h3>
-    <p data-text="installAndroid"></p>
+    <div class="update-row">
+      <span data-text="browserUpdates">Actualizaciones automáticas online</span>
+      <button id="update" type="button" class="btn-sm" hidden data-text="checkUpdate">Buscar actualizaciones</button>
+      <span id="updateStatus" role="status" aria-live="polite"></span>
+    </div>
+    <div id="versions" hidden>
+      <p id="versionNotice"></p>
+      <div id="pastVersions"></div>
+      <button id="allVersions" type="button" class="btn-sm" hidden></button>
+    </div>
     <!-- /web:install -->
-
-    <footer>
-      <p class="help-share-row"><button type="button" id="helpShareApp" class="help-share-app" data-text="shareApp">Share this app</button></p>
-      <p data-text="author"></p>
-      <div class="footer-links">
-        <a id="moreApps" href="https://peterkuo.github.io/webApps/" target="_blank" rel="noopener noreferrer" data-text="moreApps">More apps by TaiOne ↗</a>
-        <a id="feedback" href="https://peterkuo.github.io/webApps/feedback/?app=es-itp-buy&amp;lang=en" target="_blank" rel="noopener noreferrer" data-text="feedback">Report issue / suggestion / wish</a>
-        <a href="./LICENSE" dir="ltr">© 2026 TaiOne · MIT License</a>
-      </div>
-    </footer>
   </dialog>
-
-  <div id="toast" popover="manual" role="status" aria-live="polite">
-    <span id="toastText"></span>
-    <button id="undoBtn" type="button" hidden data-text="undo">Undo</button>
-  </div>
 </body>
 </html>

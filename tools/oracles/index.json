@@ -1,0 +1,1070 @@
+{
+  "schemaVersion": "1.0.0",
+  "appId": "es-itp-buy",
+  "r230Probes": {
+    "amount": {
+      "digits": 2,
+      "decimal": ".",
+      "group": ",",
+      "allowGrouping": false,
+      "allowSpaceGrouping": false,
+      "signed": false,
+      "empty": null,
+      "zero": null,
+      "grouped": [
+        "300,000.00",
+        null
+      ],
+      "min": "100",
+      "max": "5000000000",
+      "extra": [
+        [
+          "300000",
+          30000000
+        ],
+        [
+          "300000.00",
+          30000000
+        ],
+        [
+          "1000000.01",
+          100000001
+        ],
+        [
+          "123456.78",
+          12345678
+        ],
+        [
+          "-1.00",
+          null
+        ],
+        [
+          "300000.123",
+          null
+        ]
+      ],
+      "basis": "ES-ITP-PRICE: Strict positive EUR deed price parser (1.00..50000000.00, 2 decimal places / cents, ungrouped, unsigned)"
+    },
+    "fields": {
+      "purchasePriceField": {
+        "field": "purchasePriceEur",
+        "outputId": "itpTaxEur",
+        "evaluationDate": "2026-06-01",
+        "valid": [
+          "300000.00",
+          1800000
+        ],
+        "cases": [
+          [
+            "",
+            null
+          ],
+          [
+            "0.00",
+            null
+          ],
+          [
+            "-100.00",
+            null
+          ],
+          [
+            "50000000.01",
+            null
+          ],
+          [
+            "300,000.00",
+            null
+          ],
+          [
+            "300000.123",
+            null
+          ]
+        ],
+        "basis": "Purchase price in EUR (1.00..50000000.00, ungrouped, <=2dp)"
+      },
+      "catastroField": {
+        "field": "catastroReferenceValueEur",
+        "outputId": "taxBaseEur",
+        "evaluationDate": "2026-06-01",
+        "valid": [
+          "350000.00",
+          35000000
+        ],
+        "cases": [
+          [
+            "",
+            null
+          ],
+          [
+            "-1.00",
+            null
+          ],
+          [
+            "50000000.01",
+            null
+          ],
+          [
+            "350,000.00",
+            null
+          ],
+          [
+            "350000.123",
+            null
+          ]
+        ],
+        "basis": "Catastro reference value in EUR (0.00..50000000.00, ungrouped, <=2dp)"
+      },
+      "regionField": {
+        "field": "region",
+        "outputId": "itpTaxEur",
+        "evaluationDate": "2026-06-01",
+        "valid": [
+          "andalucia",
+          2100000
+        ],
+        "cases": [
+          [
+            "",
+            null
+          ],
+          [
+            "murcia_invalid",
+            null
+          ],
+          [
+            "spain",
+            null
+          ]
+        ],
+        "basis": "Autonomous Community enum (madrid/andalucia/valencia/cataluna/baleares/canarias/pais_vasco/galicia)"
+      },
+      "purchaseTypeField": {
+        "field": "purchaseType",
+        "outputId": "vatTaxEur",
+        "evaluationDate": "2026-06-01",
+        "valid": [
+          "new_build",
+          3000000
+        ],
+        "cases": [
+          [
+            "",
+            null
+          ],
+          [
+            "rental",
+            null
+          ],
+          [
+            "land",
+            null
+          ]
+        ],
+        "basis": "Purchase type enum (resale / new_build)"
+      },
+      "buyerProfileField": {
+        "field": "buyerProfile",
+        "outputId": "itpTaxEur",
+        "evaluationDate": "2026-06-01",
+        "valid": [
+          "reduced",
+          1200000
+        ],
+        "cases": [
+          [
+            "",
+            null
+          ],
+          [
+            "corporate",
+            null
+          ],
+          [
+            "non_resident",
+            null
+          ]
+        ],
+        "basis": "Buyer profile enum (general / reduced)"
+      }
+    },
+    "boundaries": {
+      "catastroFloorCliff": {
+        "field": "catastroReferenceValueEur",
+        "outputId": "catastroFloorApplied",
+        "evaluationDate": "2026-06-01",
+        "before": [
+          "299999.99",
+          false
+        ],
+        "at": [
+          "300000.00",
+          false
+        ],
+        "after": [
+          "300000.01",
+          true
+        ],
+        "basis": "Ley 11/2021 Catastro floor triggers strictly when catastroReferenceValueEur > purchasePriceEur (€300,000.00)"
+      },
+      "notaryCapCliff": {
+        "field": "purchasePriceEur",
+        "outputId": "notaryFeeEur",
+        "evaluationDate": "2026-06-01",
+        "before": [
+          "1049990.00",
+          184999
+        ],
+        "at": [
+          "1050000.00",
+          185000
+        ],
+        "after": [
+          "1050010.00",
+          185000
+        ],
+        "basis": "Statutory notary arancel cap (€1,850.00) reached at €1,050,000.00 purchase price"
+      }
+    }
+  },
+  "cases": [
+    {
+      "id": "O01",
+      "kind": "statutory-scenario",
+      "origin": "independent-hand-calculation",
+      "evaluationDate": "2026-06-01",
+      "ruleVersion": "es-itp-buy-2026",
+      "input": {
+        "region": "madrid",
+        "purchaseType": "resale",
+        "buyerProfile": "general",
+        "purchasePriceEur": "300000.00",
+        "catastroReferenceValueEur": "280000.00"
+      },
+      "expected": {
+        "taxBaseEur": 30000000,
+        "catastroFloorApplied": false,
+        "itpTaxEur": 1800000,
+        "vatTaxEur": 0,
+        "ajdTaxEur": 0,
+        "totalTaxesEur": 1800000,
+        "closingFeesEur": 167500,
+        "totalClosingCostsEur": 1967500,
+        "totalAllInEur": 31967500
+      },
+      "sourceRefs": [
+        "https://www.comunidad.madrid/servicios/atencion-contribuyente/transmisiones-patrimoniales-onerosas"
+      ],
+      "derivation": [
+        "LAW-SPEC Case 1: Madrid €300k resale, Catastro €280k -> 6% = €18,000 — max(300k,280k)=300k; 6%=18,000; fees=800+475+400=1,675"
+      ]
+    },
+    {
+      "id": "O02",
+      "kind": "statutory-scenario",
+      "origin": "independent-hand-calculation",
+      "evaluationDate": "2026-06-01",
+      "ruleVersion": "es-itp-buy-2026",
+      "input": {
+        "region": "andalucia",
+        "purchaseType": "resale",
+        "buyerProfile": "general",
+        "purchasePriceEur": "300000.00",
+        "catastroReferenceValueEur": "0.00"
+      },
+      "expected": {
+        "taxBaseEur": 30000000,
+        "itpTaxEur": 2100000,
+        "totalTaxesEur": 2100000,
+        "totalClosingCostsEur": 2267500
+      },
+      "sourceRefs": [
+        "https://www.comunidad.madrid/servicios/atencion-contribuyente/transmisiones-patrimoniales-onerosas"
+      ],
+      "derivation": [
+        "LAW-SPEC Case 2: Andalucía €300k resale -> 7% = €21,000 — Andalucía 7% of 300k = 21,000"
+      ]
+    },
+    {
+      "id": "O03",
+      "kind": "statutory-scenario",
+      "origin": "independent-hand-calculation",
+      "evaluationDate": "2026-06-01",
+      "ruleVersion": "es-itp-buy-2026",
+      "input": {
+        "region": "cataluna",
+        "purchaseType": "resale",
+        "buyerProfile": "general",
+        "purchasePriceEur": "300000.00",
+        "catastroReferenceValueEur": "0.00"
+      },
+      "expected": {
+        "taxBaseEur": 30000000,
+        "itpTaxEur": 3000000,
+        "totalTaxesEur": 3000000,
+        "totalClosingCostsEur": 3167500
+      },
+      "sourceRefs": [
+        "https://www.comunidad.madrid/servicios/atencion-contribuyente/transmisiones-patrimoniales-onerosas"
+      ],
+      "derivation": [
+        "LAW-SPEC Case 3: Cataluña €300k resale <= €600k -> 10% = €30,000 — Cataluña 10% up to 600k = 30,000"
+      ]
+    },
+    {
+      "id": "O04",
+      "kind": "statutory-scenario",
+      "origin": "independent-hand-calculation",
+      "evaluationDate": "2026-06-01",
+      "ruleVersion": "es-itp-buy-2026",
+      "input": {
+        "region": "valencia",
+        "purchaseType": "resale",
+        "buyerProfile": "general",
+        "purchasePriceEur": "300000.00",
+        "catastroReferenceValueEur": "0.00"
+      },
+      "expected": {
+        "taxBaseEur": 30000000,
+        "itpTaxEur": 2700000,
+        "totalTaxesEur": 2700000,
+        "totalClosingCostsEur": 2867500
+      },
+      "sourceRefs": [
+        "https://www.comunidad.madrid/servicios/atencion-contribuyente/transmisiones-patrimoniales-onerosas"
+      ],
+      "derivation": [
+        "LAW-SPEC Case 4: Comunitat Valenciana €300k resale -> 9% = €27,000 — Valencia 9% <= 1M (eff. 1 Jun 2026) = 27,000"
+      ]
+    },
+    {
+      "id": "O05",
+      "kind": "statutory-scenario",
+      "origin": "independent-hand-calculation",
+      "evaluationDate": "2026-06-01",
+      "ruleVersion": "es-itp-buy-2026",
+      "input": {
+        "region": "madrid",
+        "purchaseType": "resale",
+        "buyerProfile": "general",
+        "purchasePriceEur": "300000.00",
+        "catastroReferenceValueEur": "350000.00"
+      },
+      "expected": {
+        "taxBaseEur": 35000000,
+        "catastroFloorApplied": true,
+        "itpTaxEur": 2100000,
+        "totalTaxesEur": 2100000,
+        "totalClosingCostsEur": 2267500,
+        "totalAllInEur": 32267500
+      },
+      "sourceRefs": [
+        "https://www.comunidad.madrid/servicios/atencion-contribuyente/transmisiones-patrimoniales-onerosas"
+      ],
+      "derivation": [
+        "LAW-SPEC Case 5: Madrid €300k with Catastro €350k floor -> 6% on €350k = €21,000 — Ley 11/2021 floor: max(300k,350k)=350k; 6%=21,000"
+      ]
+    },
+    {
+      "id": "O06",
+      "kind": "statutory-scenario",
+      "origin": "independent-hand-calculation",
+      "evaluationDate": "2026-06-01",
+      "ruleVersion": "es-itp-buy-2026",
+      "input": {
+        "region": "cataluna",
+        "purchaseType": "resale",
+        "buyerProfile": "general",
+        "purchasePriceEur": "1000000.00",
+        "catastroReferenceValueEur": "0.00"
+      },
+      "expected": {
+        "taxBaseEur": 100000000,
+        "itpTaxEur": 10500000,
+        "closingFeesEur": 325000,
+        "totalClosingCostsEur": 10825000
+      },
+      "sourceRefs": [
+        "https://www.comunidad.madrid/servicios/atencion-contribuyente/transmisiones-patrimoniales-onerosas"
+      ],
+      "derivation": [
+        "LAW-SPEC Case 6: Cataluña progressive €1,000,000 resale -> €105,000 — 600k*10%+300k*11%+100k*12%=60k+33k+12k=105,000"
+      ]
+    },
+    {
+      "id": "O07",
+      "kind": "statutory-scenario",
+      "origin": "independent-hand-calculation",
+      "evaluationDate": "2026-06-01",
+      "ruleVersion": "es-itp-buy-2026",
+      "input": {
+        "region": "valencia",
+        "purchaseType": "resale",
+        "buyerProfile": "general",
+        "purchasePriceEur": "1000000.01",
+        "catastroReferenceValueEur": "0.00"
+      },
+      "expected": {
+        "taxBaseEur": 100000001,
+        "itpTaxEur": 11000000
+      },
+      "sourceRefs": [
+        "https://www.comunidad.madrid/servicios/atencion-contribuyente/transmisiones-patrimoniales-onerosas"
+      ],
+      "derivation": [
+        "LAW-SPEC Case 7: Valencia €1,000,000.01 resale > €1M cliff -> 11% = €110,000 — Whole-slab 11% above 1M: round(100000001*1100/10000)=11000000"
+      ]
+    },
+    {
+      "id": "O08",
+      "kind": "statutory-scenario",
+      "origin": "independent-hand-calculation",
+      "evaluationDate": "2026-06-01",
+      "ruleVersion": "es-itp-buy-2026",
+      "input": {
+        "region": "madrid",
+        "purchaseType": "new_build",
+        "buyerProfile": "general",
+        "purchasePriceEur": "300000.00",
+        "catastroReferenceValueEur": "0.00"
+      },
+      "expected": {
+        "itpTaxEur": 0,
+        "vatTaxEur": 3000000,
+        "ajdTaxEur": 225000,
+        "totalTaxesEur": 3225000,
+        "totalClosingCostsEur": 3392500
+      },
+      "sourceRefs": [
+        "https://www.comunidad.madrid/servicios/atencion-contribuyente/transmisiones-patrimoniales-onerosas"
+      ],
+      "derivation": [
+        "LAW-SPEC Case 8: Madrid €300k new-build -> 10% IVA €30k + 0.75% AJD €2,250 — 10% IVA=30,000; 0.75% AJD=2,250; total tax=32,250"
+      ]
+    },
+    {
+      "id": "O09",
+      "kind": "statutory-scenario",
+      "origin": "independent-hand-calculation",
+      "evaluationDate": "2026-06-01",
+      "ruleVersion": "es-itp-buy-2026",
+      "input": {
+        "region": "madrid",
+        "purchaseType": "resale",
+        "buyerProfile": "general",
+        "purchasePriceEur": "300000.00",
+        "catastroReferenceValueEur": "0.00"
+      },
+      "expected": {
+        "taxBaseEur": 30000000,
+        "catastroFloorApplied": false,
+        "itpTaxEur": 1800000,
+        "effectiveTaxRateBps": 600,
+        "resaleVsNewDeltaEur": -1425000
+      },
+      "sourceRefs": [
+        "https://www.comunidad.madrid/servicios/atencion-contribuyente/transmisiones-patrimoniales-onerosas"
+      ],
+      "derivation": [
+        "Madrid €300k resale default (Catastro €0) -> €18,000 — Resale 19,675 vs New-build 33,925 -> delta -14,250"
+      ]
+    },
+    {
+      "id": "O10",
+      "kind": "statutory-scenario",
+      "origin": "independent-hand-calculation",
+      "evaluationDate": "2026-06-01",
+      "ruleVersion": "es-itp-buy-2026",
+      "input": {
+        "region": "madrid",
+        "purchaseType": "resale",
+        "buyerProfile": "general",
+        "purchasePriceEur": "300000.00",
+        "catastroReferenceValueEur": "300000.00"
+      },
+      "expected": {
+        "taxBaseEur": 30000000,
+        "catastroFloorApplied": false,
+        "itpTaxEur": 1800000
+      },
+      "sourceRefs": [
+        "https://www.comunidad.madrid/servicios/atencion-contribuyente/transmisiones-patrimoniales-onerosas"
+      ],
+      "derivation": [
+        "Catastro equal to deed price €300k -> floor false — catastro == price -> floor not strictly above"
+      ]
+    },
+    {
+      "id": "O11",
+      "kind": "statutory-scenario",
+      "origin": "independent-hand-calculation",
+      "evaluationDate": "2026-06-01",
+      "ruleVersion": "es-itp-buy-2026",
+      "input": {
+        "region": "madrid",
+        "purchaseType": "resale",
+        "buyerProfile": "general",
+        "purchasePriceEur": "300000.00",
+        "catastroReferenceValueEur": "300000.01"
+      },
+      "expected": {
+        "taxBaseEur": 30000001,
+        "catastroFloorApplied": true,
+        "itpTaxEur": 1800000
+      },
+      "sourceRefs": [
+        "https://www.comunidad.madrid/servicios/atencion-contribuyente/transmisiones-patrimoniales-onerosas"
+      ],
+      "derivation": [
+        "Catastro 1 cent above deed €300,000.01 -> floor true — 30000001*600/10000=1800000.06->1800000"
+      ]
+    },
+    {
+      "id": "O12",
+      "kind": "statutory-scenario",
+      "origin": "independent-hand-calculation",
+      "evaluationDate": "2026-06-01",
+      "ruleVersion": "es-itp-buy-2026",
+      "input": {
+        "region": "andalucia",
+        "purchaseType": "resale",
+        "buyerProfile": "general",
+        "purchasePriceEur": "300000.00",
+        "catastroReferenceValueEur": "400000.00"
+      },
+      "expected": {
+        "taxBaseEur": 40000000,
+        "catastroFloorApplied": true,
+        "itpTaxEur": 2800000
+      },
+      "sourceRefs": [
+        "https://www.comunidad.madrid/servicios/atencion-contribuyente/transmisiones-patrimoniales-onerosas"
+      ],
+      "derivation": [
+        "Andalucía €300k with Catastro €400k -> 7% on €400k = €28,000 — 400k*7%=28,000"
+      ]
+    },
+    {
+      "id": "O13",
+      "kind": "statutory-scenario",
+      "origin": "independent-hand-calculation",
+      "evaluationDate": "2026-06-01",
+      "ruleVersion": "es-itp-buy-2026",
+      "input": {
+        "region": "valencia",
+        "purchaseType": "resale",
+        "buyerProfile": "general",
+        "purchasePriceEur": "1000000.00",
+        "catastroReferenceValueEur": "0.00"
+      },
+      "expected": {
+        "taxBaseEur": 100000000,
+        "itpTaxEur": 9000000
+      },
+      "sourceRefs": [
+        "https://www.comunidad.madrid/servicios/atencion-contribuyente/transmisiones-patrimoniales-onerosas"
+      ],
+      "derivation": [
+        "Valencia exact €1,000,000.00 -> 9% = €90,000 — At 1M exact still 9% slab"
+      ]
+    },
+    {
+      "id": "O14",
+      "kind": "statutory-scenario",
+      "origin": "independent-hand-calculation",
+      "evaluationDate": "2026-06-01",
+      "ruleVersion": "es-itp-buy-2026",
+      "input": {
+        "region": "valencia",
+        "purchaseType": "resale",
+        "buyerProfile": "general",
+        "purchasePriceEur": "950000.00",
+        "catastroReferenceValueEur": "1050000.00"
+      },
+      "expected": {
+        "taxBaseEur": 105000000,
+        "catastroFloorApplied": true,
+        "itpTaxEur": 11550000
+      },
+      "sourceRefs": [
+        "https://www.comunidad.madrid/servicios/atencion-contribuyente/transmisiones-patrimoniales-onerosas"
+      ],
+      "derivation": [
+        "Valencia €950k deed + €1,050k Catastro -> triggers 11% on €1,050k = €115,500 — Catastro pushes Valencia base over €1M -> 11% of 1,050k = 115,500"
+      ]
+    },
+    {
+      "id": "O15",
+      "kind": "statutory-scenario",
+      "origin": "independent-hand-calculation",
+      "evaluationDate": "2026-06-01",
+      "ruleVersion": "es-itp-buy-2026",
+      "input": {
+        "region": "cataluna",
+        "purchaseType": "resale",
+        "buyerProfile": "general",
+        "purchasePriceEur": "600000.00",
+        "catastroReferenceValueEur": "0.00"
+      },
+      "expected": {
+        "itpTaxEur": 6000000
+      },
+      "sourceRefs": [
+        "https://www.comunidad.madrid/servicios/atencion-contribuyente/transmisiones-patrimoniales-onerosas"
+      ],
+      "derivation": [
+        "Cataluña exact €600,000.00 -> 10% = €60,000 — Top of first bracket 600k*10%=60,000"
+      ]
+    },
+    {
+      "id": "O16",
+      "kind": "statutory-scenario",
+      "origin": "independent-hand-calculation",
+      "evaluationDate": "2026-06-01",
+      "ruleVersion": "es-itp-buy-2026",
+      "input": {
+        "region": "cataluna",
+        "purchaseType": "resale",
+        "buyerProfile": "general",
+        "purchasePriceEur": "600001.00",
+        "catastroReferenceValueEur": "0.00"
+      },
+      "expected": {
+        "itpTaxEur": 6000011
+      },
+      "sourceRefs": [
+        "https://www.comunidad.madrid/servicios/atencion-contribuyente/transmisiones-patrimoniales-onerosas"
+      ],
+      "derivation": [
+        "Cataluña €600,001.00 -> €60,000.11 — 600k*10% + 1*11% = 60,000.11"
+      ]
+    },
+    {
+      "id": "O17",
+      "kind": "statutory-scenario",
+      "origin": "independent-hand-calculation",
+      "evaluationDate": "2026-06-01",
+      "ruleVersion": "es-itp-buy-2026",
+      "input": {
+        "region": "cataluna",
+        "purchaseType": "resale",
+        "buyerProfile": "general",
+        "purchasePriceEur": "900000.00",
+        "catastroReferenceValueEur": "0.00"
+      },
+      "expected": {
+        "itpTaxEur": 9300000
+      },
+      "sourceRefs": [
+        "https://www.comunidad.madrid/servicios/atencion-contribuyente/transmisiones-patrimoniales-onerosas"
+      ],
+      "derivation": [
+        "Cataluña €900,000.00 -> €93,000 — 600k*10% + 300k*11% = 93,000"
+      ]
+    },
+    {
+      "id": "O18",
+      "kind": "statutory-scenario",
+      "origin": "independent-hand-calculation",
+      "evaluationDate": "2026-06-01",
+      "ruleVersion": "es-itp-buy-2026",
+      "input": {
+        "region": "cataluna",
+        "purchaseType": "resale",
+        "buyerProfile": "general",
+        "purchasePriceEur": "1500000.00",
+        "catastroReferenceValueEur": "0.00"
+      },
+      "expected": {
+        "itpTaxEur": 16500000
+      },
+      "sourceRefs": [
+        "https://www.comunidad.madrid/servicios/atencion-contribuyente/transmisiones-patrimoniales-onerosas"
+      ],
+      "derivation": [
+        "Cataluña €1,500,000.00 -> €165,000 — 93k + 600k*12% = 165,000"
+      ]
+    },
+    {
+      "id": "O19",
+      "kind": "statutory-scenario",
+      "origin": "independent-hand-calculation",
+      "evaluationDate": "2026-06-01",
+      "ruleVersion": "es-itp-buy-2026",
+      "input": {
+        "region": "cataluna",
+        "purchaseType": "resale",
+        "buyerProfile": "general",
+        "purchasePriceEur": "2000000.00",
+        "catastroReferenceValueEur": "0.00"
+      },
+      "expected": {
+        "itpTaxEur": 23000000,
+        "closingFeesEur": 340000,
+        "totalClosingCostsEur": 23340000
+      },
+      "sourceRefs": [
+        "https://www.comunidad.madrid/servicios/atencion-contribuyente/transmisiones-patrimoniales-onerosas"
+      ],
+      "derivation": [
+        "Cataluña €2,000,000.00 -> €230,000 (all 4 tiers) — 165k + 500k*13% = 230,000; fees capped 1850+1150+400=3400"
+      ]
+    },
+    {
+      "id": "O20",
+      "kind": "statutory-scenario",
+      "origin": "independent-hand-calculation",
+      "evaluationDate": "2026-06-01",
+      "ruleVersion": "es-itp-buy-2026",
+      "input": {
+        "region": "baleares",
+        "purchaseType": "resale",
+        "buyerProfile": "general",
+        "purchasePriceEur": "400000.00",
+        "catastroReferenceValueEur": "0.00"
+      },
+      "expected": {
+        "itpTaxEur": 3200000
+      },
+      "sourceRefs": [
+        "https://www.comunidad.madrid/servicios/atencion-contribuyente/transmisiones-patrimoniales-onerosas"
+      ],
+      "derivation": [
+        "Illes Balears €400,000.00 -> 8% = €32,000 — Balears tier 1: 400k*8%=32,000"
+      ]
+    },
+    {
+      "id": "O21",
+      "kind": "statutory-scenario",
+      "origin": "independent-hand-calculation",
+      "evaluationDate": "2026-06-01",
+      "ruleVersion": "es-itp-buy-2026",
+      "input": {
+        "region": "baleares",
+        "purchaseType": "resale",
+        "buyerProfile": "general",
+        "purchasePriceEur": "600000.00",
+        "catastroReferenceValueEur": "0.00"
+      },
+      "expected": {
+        "itpTaxEur": 5000000
+      },
+      "sourceRefs": [
+        "https://www.comunidad.madrid/servicios/atencion-contribuyente/transmisiones-patrimoniales-onerosas"
+      ],
+      "derivation": [
+        "Illes Balears €600,000.00 -> €50,000 — 400k*8% + 200k*9% = 50,000"
+      ]
+    },
+    {
+      "id": "O22",
+      "kind": "statutory-scenario",
+      "origin": "independent-hand-calculation",
+      "evaluationDate": "2026-06-01",
+      "ruleVersion": "es-itp-buy-2026",
+      "input": {
+        "region": "baleares",
+        "purchaseType": "resale",
+        "buyerProfile": "general",
+        "purchasePriceEur": "1000000.00",
+        "catastroReferenceValueEur": "0.00"
+      },
+      "expected": {
+        "itpTaxEur": 9000000
+      },
+      "sourceRefs": [
+        "https://www.comunidad.madrid/servicios/atencion-contribuyente/transmisiones-patrimoniales-onerosas"
+      ],
+      "derivation": [
+        "Illes Balears €1,000,000.00 -> €90,000 — 50k + 400k*10% = 90,000"
+      ]
+    },
+    {
+      "id": "O23",
+      "kind": "statutory-scenario",
+      "origin": "independent-hand-calculation",
+      "evaluationDate": "2026-06-01",
+      "ruleVersion": "es-itp-buy-2026",
+      "input": {
+        "region": "baleares",
+        "purchaseType": "resale",
+        "buyerProfile": "general",
+        "purchasePriceEur": "2500000.00",
+        "catastroReferenceValueEur": "0.00"
+      },
+      "expected": {
+        "itpTaxEur": 27500000
+      },
+      "sourceRefs": [
+        "https://www.comunidad.madrid/servicios/atencion-contribuyente/transmisiones-patrimoniales-onerosas"
+      ],
+      "derivation": [
+        "Illes Balears €2,500,000.00 -> €275,000 (all 5 tiers) — 90k + 1M*12% + 500k*13% = 275,000"
+      ]
+    },
+    {
+      "id": "O24",
+      "kind": "statutory-scenario",
+      "origin": "independent-hand-calculation",
+      "evaluationDate": "2026-06-01",
+      "ruleVersion": "es-itp-buy-2026",
+      "input": {
+        "region": "canarias",
+        "purchaseType": "resale",
+        "buyerProfile": "general",
+        "purchasePriceEur": "300000.00",
+        "catastroReferenceValueEur": "0.00"
+      },
+      "expected": {
+        "itpTaxEur": 1950000
+      },
+      "sourceRefs": [
+        "https://www.comunidad.madrid/servicios/atencion-contribuyente/transmisiones-patrimoniales-onerosas"
+      ],
+      "derivation": [
+        "Canarias €300k resale -> 6.5% = €19,500 — Canarias 6.5% of 300k = 19,500"
+      ]
+    },
+    {
+      "id": "O25",
+      "kind": "statutory-scenario",
+      "origin": "independent-hand-calculation",
+      "evaluationDate": "2026-06-01",
+      "ruleVersion": "es-itp-buy-2026",
+      "input": {
+        "region": "canarias",
+        "purchaseType": "new_build",
+        "buyerProfile": "general",
+        "purchasePriceEur": "300000.00",
+        "catastroReferenceValueEur": "0.00"
+      },
+      "expected": {
+        "vatTaxEur": 2100000,
+        "ajdTaxEur": 225000,
+        "totalTaxesEur": 2325000
+      },
+      "sourceRefs": [
+        "https://www.comunidad.madrid/servicios/atencion-contribuyente/transmisiones-patrimoniales-onerosas"
+      ],
+      "derivation": [
+        "Canarias €300k new-build -> 7% IGIC €21k + 0.75% AJD €2,250 = €23,250 — Canarias IGIC 7% instead of 10% IVA"
+      ]
+    },
+    {
+      "id": "O26",
+      "kind": "statutory-scenario",
+      "origin": "independent-hand-calculation",
+      "evaluationDate": "2026-06-01",
+      "ruleVersion": "es-itp-buy-2026",
+      "input": {
+        "region": "pais_vasco",
+        "purchaseType": "resale",
+        "buyerProfile": "general",
+        "purchasePriceEur": "300000.00",
+        "catastroReferenceValueEur": "0.00"
+      },
+      "expected": {
+        "itpTaxEur": 2100000
+      },
+      "sourceRefs": [
+        "https://www.comunidad.madrid/servicios/atencion-contribuyente/transmisiones-patrimoniales-onerosas"
+      ],
+      "derivation": [
+        "País Vasco €300k resale -> 7% = €21,000 — País Vasco 7% of 300k = 21,000"
+      ]
+    },
+    {
+      "id": "O27",
+      "kind": "statutory-scenario",
+      "origin": "independent-hand-calculation",
+      "evaluationDate": "2026-06-01",
+      "ruleVersion": "es-itp-buy-2026",
+      "input": {
+        "region": "pais_vasco",
+        "purchaseType": "new_build",
+        "buyerProfile": "reduced",
+        "purchasePriceEur": "300000.00",
+        "catastroReferenceValueEur": "0.00"
+      },
+      "expected": {
+        "vatTaxEur": 3000000,
+        "ajdTaxEur": 0,
+        "totalTaxesEur": 3000000
+      },
+      "sourceRefs": [
+        "https://www.comunidad.madrid/servicios/atencion-contribuyente/transmisiones-patrimoniales-onerosas"
+      ],
+      "derivation": [
+        "País Vasco €300k new-build reduced -> 10% IVA €30k + 0% AJD = €30,000 — País Vasco reduced AJD = 0.00%"
+      ]
+    },
+    {
+      "id": "O28",
+      "kind": "statutory-scenario",
+      "origin": "independent-hand-calculation",
+      "evaluationDate": "2026-06-01",
+      "ruleVersion": "es-itp-buy-2026",
+      "input": {
+        "region": "galicia",
+        "purchaseType": "resale",
+        "buyerProfile": "general",
+        "purchasePriceEur": "300000.00",
+        "catastroReferenceValueEur": "0.00"
+      },
+      "expected": {
+        "itpTaxEur": 2400000
+      },
+      "sourceRefs": [
+        "https://www.comunidad.madrid/servicios/atencion-contribuyente/transmisiones-patrimoniales-onerosas"
+      ],
+      "derivation": [
+        "Galicia €300k resale general -> 8% = €24,000 — Galicia 8% of 300k = 24,000"
+      ]
+    },
+    {
+      "id": "O29",
+      "kind": "statutory-scenario",
+      "origin": "independent-hand-calculation",
+      "evaluationDate": "2026-06-01",
+      "ruleVersion": "es-itp-buy-2026",
+      "input": {
+        "region": "galicia",
+        "purchaseType": "resale",
+        "buyerProfile": "reduced",
+        "purchasePriceEur": "300000.00",
+        "catastroReferenceValueEur": "0.00"
+      },
+      "expected": {
+        "itpTaxEur": 900000
+      },
+      "sourceRefs": [
+        "https://www.comunidad.madrid/servicios/atencion-contribuyente/transmisiones-patrimoniales-onerosas"
+      ],
+      "derivation": [
+        "Galicia €300k resale reduced -> 3% = €9,000 — Galicia reduced 3% of 300k = 9,000"
+      ]
+    },
+    {
+      "id": "O30",
+      "kind": "statutory-scenario",
+      "origin": "independent-hand-calculation",
+      "evaluationDate": "2026-06-01",
+      "ruleVersion": "es-itp-buy-2026",
+      "input": {
+        "region": "madrid",
+        "purchaseType": "resale",
+        "buyerProfile": "reduced",
+        "purchasePriceEur": "300000.00",
+        "catastroReferenceValueEur": "0.00"
+      },
+      "expected": {
+        "itpTaxEur": 1200000
+      },
+      "sourceRefs": [
+        "https://www.comunidad.madrid/servicios/atencion-contribuyente/transmisiones-patrimoniales-onerosas"
+      ],
+      "derivation": [
+        "Madrid €300k resale reduced -> 4% = €12,000 — Madrid reduced 4% = 12,000"
+      ]
+    },
+    {
+      "id": "O31",
+      "kind": "statutory-scenario",
+      "origin": "independent-hand-calculation",
+      "evaluationDate": "2026-06-01",
+      "ruleVersion": "es-itp-buy-2026",
+      "input": {
+        "region": "andalucia",
+        "purchaseType": "resale",
+        "buyerProfile": "reduced",
+        "purchasePriceEur": "300000.00",
+        "catastroReferenceValueEur": "0.00"
+      },
+      "expected": {
+        "itpTaxEur": 1050000
+      },
+      "sourceRefs": [
+        "https://www.comunidad.madrid/servicios/atencion-contribuyente/transmisiones-patrimoniales-onerosas"
+      ],
+      "derivation": [
+        "Andalucía €300k resale reduced -> 3.5% = €10,500 — Andalucía reduced 3.5% = 10,500"
+      ]
+    },
+    {
+      "id": "O32",
+      "kind": "statutory-scenario",
+      "origin": "independent-hand-calculation",
+      "evaluationDate": "2026-06-01",
+      "ruleVersion": "es-itp-buy-2026",
+      "input": {
+        "region": "cataluna",
+        "purchaseType": "new_build",
+        "buyerProfile": "general",
+        "purchasePriceEur": "300000.00",
+        "catastroReferenceValueEur": "360000.00"
+      },
+      "expected": {
+        "taxBaseEur": 36000000,
+        "catastroFloorApplied": true,
+        "vatTaxEur": 3000000,
+        "ajdTaxEur": 540000,
+        "totalTaxesEur": 3540000
+      },
+      "sourceRefs": [
+        "https://www.comunidad.madrid/servicios/atencion-contribuyente/transmisiones-patrimoniales-onerosas"
+      ],
+      "derivation": [
+        "Cataluña €300k new-build with Catastro €360k -> IVA on €300k (€30k) + AJD 1.5% on €360k (€5,400) — IVA applies to deed price; AJD applies to Catastro floor"
+      ]
+    },
+    {
+      "id": "O33",
+      "kind": "statutory-scenario",
+      "origin": "independent-hand-calculation",
+      "evaluationDate": "2026-01-01",
+      "ruleVersion": "es-itp-buy-2026",
+      "input": {
+        "region": "madrid",
+        "purchaseType": "resale",
+        "buyerProfile": "general",
+        "purchasePriceEur": "1000.00",
+        "catastroReferenceValueEur": "0.00"
+      },
+      "expected": {
+        "itpTaxEur": 6000,
+        "notaryFeeEur": 38140,
+        "registryFeeEur": 22085,
+        "gestoriaFeeEur": 40000,
+        "closingFeesEur": 100225
+      },
+      "sourceRefs": [
+        "https://www.comunidad.madrid/servicios/atencion-contribuyente/transmisiones-patrimoniales-onerosas"
+      ],
+      "derivation": [
+        "Small deed €1,000.00 Madrid resale on 2026-01-01 -> €60 ITP — Law window start 2026-01-01; notary 380+1.40; registry 220+0.85"
+      ]
+    },
+    {
+      "id": "O34",
+      "kind": "statutory-scenario",
+      "origin": "independent-hand-calculation",
+      "evaluationDate": "2026-12-31",
+      "ruleVersion": "es-itp-buy-2026",
+      "input": {
+        "region": "valencia",
+        "purchaseType": "resale",
+        "buyerProfile": "reduced",
+        "purchasePriceEur": "500000.00",
+        "catastroReferenceValueEur": "0.00"
+      },
+      "expected": {
+        "itpTaxEur": 3000000
+      },
+      "sourceRefs": [
+        "https://www.comunidad.madrid/servicios/atencion-contribuyente/transmisiones-patrimoniales-onerosas"
+      ],
+      "derivation": [
+        "Valencia €500,000.00 reduced resale on 2026-12-31 -> 6% = €30,000 — Law window end 2026-12-31; Valencia reduced 6% = 30,000"
+      ]
+    }
+  ]
+}

@@ -1,0 +1,225 @@
+{
+  "amount": {
+    "digits": 2,
+    "decimal": ".",
+    "group": ",",
+    "allowGrouping": false,
+    "allowSpaceGrouping": false,
+    "signed": false,
+    "empty": null,
+    "zero": null,
+    "grouped": [
+      "300,000.00",
+      null
+    ],
+    "min": "100",
+    "max": "5000000000",
+    "extra": [
+      [
+        "300000",
+        30000000
+      ],
+      [
+        "300000.00",
+        30000000
+      ],
+      [
+        "1000000.01",
+        100000001
+      ],
+      [
+        "123456.78",
+        12345678
+      ],
+      [
+        "-1.00",
+        null
+      ],
+      [
+        "300000.123",
+        null
+      ]
+    ],
+    "basis": "ES-ITP-PRICE: Strict positive EUR deed price parser (1.00..50000000.00, 2 decimal places / cents, ungrouped, unsigned)"
+  },
+  "fields": {
+    "purchasePriceField": {
+      "field": "purchasePriceEur",
+      "outputId": "itpTaxEur",
+      "evaluationDate": "2026-06-01",
+      "valid": [
+        "300000.00",
+        1800000
+      ],
+      "cases": [
+        [
+          "",
+          null
+        ],
+        [
+          "0.00",
+          null
+        ],
+        [
+          "-100.00",
+          null
+        ],
+        [
+          "50000000.01",
+          null
+        ],
+        [
+          "300,000.00",
+          null
+        ],
+        [
+          "300000.123",
+          null
+        ]
+      ],
+      "basis": "Purchase price in EUR (1.00..50000000.00, ungrouped, <=2dp)"
+    },
+    "catastroField": {
+      "field": "catastroReferenceValueEur",
+      "outputId": "taxBaseEur",
+      "evaluationDate": "2026-06-01",
+      "valid": [
+        "350000.00",
+        35000000
+      ],
+      "cases": [
+        [
+          "",
+          null
+        ],
+        [
+          "-1.00",
+          null
+        ],
+        [
+          "50000000.01",
+          null
+        ],
+        [
+          "350,000.00",
+          null
+        ],
+        [
+          "350000.123",
+          null
+        ]
+      ],
+      "basis": "Catastro reference value in EUR (0.00..50000000.00, ungrouped, <=2dp)"
+    },
+    "regionField": {
+      "field": "region",
+      "outputId": "itpTaxEur",
+      "evaluationDate": "2026-06-01",
+      "valid": [
+        "andalucia",
+        2100000
+      ],
+      "cases": [
+        [
+          "",
+          null
+        ],
+        [
+          "murcia_invalid",
+          null
+        ],
+        [
+          "spain",
+          null
+        ]
+      ],
+      "basis": "Autonomous Community enum (madrid/andalucia/valencia/cataluna/baleares/canarias/pais_vasco/galicia)"
+    },
+    "purchaseTypeField": {
+      "field": "purchaseType",
+      "outputId": "vatTaxEur",
+      "evaluationDate": "2026-06-01",
+      "valid": [
+        "new_build",
+        3000000
+      ],
+      "cases": [
+        [
+          "",
+          null
+        ],
+        [
+          "rental",
+          null
+        ],
+        [
+          "land",
+          null
+        ]
+      ],
+      "basis": "Purchase type enum (resale / new_build)"
+    },
+    "buyerProfileField": {
+      "field": "buyerProfile",
+      "outputId": "itpTaxEur",
+      "evaluationDate": "2026-06-01",
+      "valid": [
+        "reduced",
+        1200000
+      ],
+      "cases": [
+        [
+          "",
+          null
+        ],
+        [
+          "corporate",
+          null
+        ],
+        [
+          "non_resident",
+          null
+        ]
+      ],
+      "basis": "Buyer profile enum (general / reduced)"
+    }
+  },
+  "boundaries": {
+    "catastroFloorCliff": {
+      "field": "catastroReferenceValueEur",
+      "outputId": "catastroFloorApplied",
+      "evaluationDate": "2026-06-01",
+      "before": [
+        "299999.99",
+        false
+      ],
+      "at": [
+        "300000.00",
+        false
+      ],
+      "after": [
+        "300000.01",
+        true
+      ],
+      "basis": "Ley 11/2021 Catastro floor triggers strictly when catastroReferenceValueEur > purchasePriceEur (€300,000.00)"
+    },
+    "notaryCapCliff": {
+      "field": "purchasePriceEur",
+      "outputId": "notaryFeeEur",
+      "evaluationDate": "2026-06-01",
+      "before": [
+        "1049990.00",
+        184999
+      ],
+      "at": [
+        "1050000.00",
+        185000
+      ],
+      "after": [
+        "1050010.00",
+        185000
+      ],
+      "basis": "Statutory notary arancel cap (€1,850.00) reached at €1,050,000.00 purchase price"
+    }
+  }
+}

@@ -1,0 +1,14 @@
+{
+  "shellVersion": "1.1.0-shell",
+  "slug": "es-itp-buy",
+  "defaultLang": "es",
+  "accent": "#b91c1c",
+  "accentSoft": "#fef2f2",
+  "hashes": {
+    "calc-shell.js": "b0179bcbbbf1a5904df55312889423a5b1330aedc36fe9255d317654d29b877f",
+    "sw.js": "3b8736c36fa40e2c22441c82ae7f74f5961b33b18aead81ccab88d6b9b00498e",
+    "site.js": "c7a77bcb9c073698b20ff01da79fe2b8ddac54e8469e0ce2292ba263b306936f",
+    "download.js": "4453f77881cee6b242a256226025c7c14eae89d03199d54025243c8e2166a2db",
+    "style.css": "5a6c8a1730b69ee704306ce666df4b452930e2cb09b3f3e3f8326e9b115a6dbf"
+  }
+}

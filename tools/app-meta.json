@@ -1,0 +1,68 @@
+{
+  "slug": "es-itp-buy",
+  "region": "ES",
+  "modelFamily": "M11",
+  "defaultLang": "es",
+  "themeColor": "#b91c1c",
+  "bgColor": "#f7f7f4",
+  "displayNameEn": "ES Property Tax ITP·AJD (Spain)",
+  "displayNameZh": "西班牙各自治區購屋稅 ITP·AJD",
+  "shortName": "ES ITP·AJD 2026",
+  "descriptionEn": "Calculate 2026 Spain regional property purchase taxes offline: resale ITP (Madrid 6%, Andalucía 7%, Valencia 9%/11%, Cataluña 10%–13%, Balears 8%–13%, Canarias 6.5%) with Catastro reference-value floor (Ley 11/2021), plus new-build IVA/IGIC + AJD and notary/registry fees.",
+  "langs": ["es", "en", "zh-TW"],
+  "presets": {
+    "madrid300k": {
+      "region": "madrid",
+      "purchaseType": "resale",
+      "buyerProfile": "general",
+      "purchasePriceEur": "300000.00",
+      "catastroReferenceValueEur": "0.00"
+    },
+    "catastro350k": {
+      "region": "madrid",
+      "purchaseType": "resale",
+      "buyerProfile": "general",
+      "purchasePriceEur": "300000.00",
+      "catastroReferenceValueEur": "350000.00"
+    },
+    "cataluna1m": {
+      "region": "cataluna",
+      "purchaseType": "resale",
+      "buyerProfile": "general",
+      "purchasePriceEur": "1000000.00",
+      "catastroReferenceValueEur": "0.00"
+    },
+    "newMadrid300k": {
+      "region": "madrid",
+      "purchaseType": "new_build",
+      "buyerProfile": "general",
+      "purchasePriceEur": "300000.00",
+      "catastroReferenceValueEur": "0.00"
+    }
+  },
+  "directoryNames": {
+    "en": "ES Property Tax ITP·AJD (Spain)",
+    "zh-TW": "西班牙各自治區購屋稅 ITP·AJD",
+    "zh-CN": "西班牙各自治区购房税 ITP·AJD",
+    "ja": "スペイン不動産取得税 ITP·AJD",
+    "ko": "스페인 주택 취득세 ITP·AJD",
+    "es": "Impuesto Compra Vivienda ITP·AJD (España)",
+    "pt": "Imposto de Imóvel ITP·AJD (Espanha)",
+    "fr": "Taxe Achat Immobilier ITP·AJD (Espagne)",
+    "de": "Immobiliensteuer ITP·AJD (Spanien)",
+    "it": "Imposta Casa ITP·AJD (Spagna)",
+    "ru": "Налог на покупку жилья ITP·AJD (Испания)",
+    "tr": "İspanya Emlak Vergisi ITP·AJD",
+    "ar": "ضريبة شراء العقار ITP·AJD (إسبانيا)",
+    "hi": "स्पेन संपत्ति कर ITP·AJD",
+    "bn": "স্পেন সম্পত্তি কর ITP·AJD",
+    "id": "Pajak Properti ITP·AJD (Spanyol)",
+    "vi": "Thuế mua nhà ITP·AJD (Tây Ban Nha)",
+    "th": "ภาษีซื้อบ้าน ITP·AJD (สเปน)"
+  },
+  "lawScopeZh": "西班牙 2026 各自治區購屋稅 ITP（馬德里 6%、安達盧西亞 7%、瓦倫西亞 9%/11%、加泰隆尼亞 10%–13% 累進等）含地籍參考價下限（Valor de Referencia, Ley 11/2021）與新屋 IVA/IGIC + AJD 之桌機雙欄、手機觸控與 A4 列印",
+  "taskSummaryZh": "西班牙 2026 各自治區購屋 ITP／IVA·IGIC／AJD、地籍參考價下限與過戶規費即時試算、情境預設、CSV 匯出與 A4 列印",
+  "phoneMinimumZh": "觸控目標 ≥ 44px，首屏即見 3 項核心 KPI 指標（結案總費、應繳稅額、購屋總預算）與完整明細",
+  "phoneReasonZh": "行動裝置快速比對西班牙各自治區 2026 中古屋 ITP、地籍參考價下限與新屋 IVA+AJD",
+  "desktopReasonZh": "桌面瀏覽器核對 2026 西班牙自治區購屋稅率、地籍參考價計稅基準與 A4 列印存檔"
+}
